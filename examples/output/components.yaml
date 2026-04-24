@@ -1,0 +1,132 @@
+# Components API Specification
+# 格式无关的组件规范
+
+version: 1.0
+generated: 2026-04-24
+
+components:
+  Avatar:
+    name: Avatar
+    description: 组件描述（根据实际使用场景生成）
+    category: display  # form | display | navigation | feedback | layout
+    variants:
+      - default:
+          description: 默认样式
+          default: true
+    states:
+      - default
+      - hover
+      - active
+      - disabled
+    properties:
+      label:
+        type: string
+        required: false
+        description: 组件文本
+    accessibility:
+      role: generic
+
+  Badge:
+    name: Badge
+    description: 组件描述（根据实际使用场景生成）
+    category: display  # form | display | navigation | feedback | layout
+    variants:
+      - default:
+          description: 默认样式
+          default: true
+    states:
+      - default
+      - hover
+      - active
+      - disabled
+    properties:
+      label:
+        type: string
+        required: false
+        description: 组件文本
+    accessibility:
+      role: generic
+
+  Button:
+    name: Button
+    description: 组件描述（根据实际使用场景生成）
+    category: display  # form | display | navigation | feedback | layout
+    variants:
+      - default:
+          description: 默认样式
+          default: true
+    states:
+      - default
+      - hover
+      - active
+      - disabled
+    properties:
+      label:
+        type: string
+        required: false
+        description: 组件文本
+    accessibility:
+      role: generic
+
+  Card:
+    name: Card
+    description: 组件描述（根据实际使用场景生成）
+    category: display  # form | display | navigation | feedback | layout
+    variants:
+      - default:
+          description: 默认样式
+          default: true
+    states:
+      - default
+      - hover
+      - active
+      - disabled
+    properties:
+      label:
+        type: string
+        required: false
+        description: 组件文本
+    accessibility:
+      role: generic
+
+  Input:
+    name: Input
+    description: 组件描述（根据实际使用场景生成）
+    category: display  # form | display | navigation | feedback | layout
+    variants:
+      - default:
+          description: 默认样式
+          default: true
+    states:
+      - default
+      - hover
+      - active
+      - disabled
+    properties:
+      label:
+        type: string
+        required: false
+        description: 组件文本
+    accessibility:
+      role: generic
+
+  Table:
+    name: Table
+    description: 组件描述（根据实际使用场景生成）
+    category: display  # form | display | navigation | feedback | layout
+    variants:
+      - default:
+          description: 默认样式
+          default: true
+    states:
+      - default
+      - hover
+      - active
+      - disabled
+    properties:
+      label:
+        type: string
+        required: false
+        description: 组件文本
+    accessibility:
+      role: generic

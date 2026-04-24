@@ -1,0 +1,42 @@
+# Design Tokens
+
+> 从参考 HTML 提取的视觉设计变量
+
+## 颜色
+
+{% for token, value in tokens.colors.items() %}
+- **{{ token }}**: `{{ value }}`
+{% endfor %}
+
+## 间距
+
+{% for token, value in tokens.spacing.items() %}
+- **{{ token }}**: `{{ value }}`
+{% endfor %}
+
+## 字体
+
+{% for token, value in tokens.typography.items() %}
+- **{{ token }}**: `{{ value }}`
+{% endfor %}
+
+## 边框
+
+{% for token, value in tokens.borders.items() %}
+- **{{ token }}**: `{{ value }}`
+{% endfor %}
+
+## 阴影
+
+{% for token, value in tokens.shadows.items() %}
+- **{{ token }}**: `{{ value }}`
+{% endfor %}
+
+## 动画
+
+{% for token, value in tokens.animations.items() %}
+- **{{ token }}**: `{{ value }}`
+{% endfor %}
+
+---
+*Generated: {{ timestamp }}*

@@ -1,0 +1,32 @@
+# Components API Specification
+# 格式无关的组件规范
+
+version: 1.0
+generated: {{ timestamp }}
+
+components:
+{% for component in components %}
+  {{ component.name }}:
+    name: {{ component.name }}
+    description: {{ component.description }}
+    category: {{ component.category }}
+    variants:
+{% for variant in component.variants %}
+      - {{ variant.name }}:
+          description: {{ variant.description }}
+          default: {{ variant.default }}
+{% endfor %}
+    states:
+{% for state in component.states %}
+      - {{ state }}
+{% endfor %}
+    properties:
+{% for prop_name, prop in component.properties.items() %}
+      {{ prop_name }}:
+        type: {{ prop.type }}
+        required: {{ prop.required }}
+        description: {{ prop.description }}
+{% endfor %}
+    accessibility:
+      role: {{ component.accessibility.role }}
+{% endfor %}

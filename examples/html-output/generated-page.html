@@ -1,0 +1,306 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Generated Page</title>
+  <style>
+    /* Design Tokens from tokens.md */
+    :root {
+      --color-primary: #3b82f6;
+      --color-primary-hover: #2563eb;
+      --color-secondary: #64748b;
+      --color-success: #10b981;
+      --color-danger: #ef4444;
+      --color-warning: #f59e0b;
+      --color-bg: #f8fafc;
+      --color-bg-card: #ffffff;
+      --color-text: #1e293b;
+      --color-text-secondary: #64748b;
+      --color-border: #e2e8f0;
+      --spacing-xs: 4px;
+      --spacing-sm: 8px;
+      --spacing-md: 16px;
+      --spacing-lg: 24px;
+      --spacing-xl: 32px;
+      --font-family: system-ui, -apple-system, sans-serif;
+      --font-size-sm: 12px;
+      --font-size-base: 14px;
+      --font-size-lg: 16px;
+      --font-size-xl: 20px;
+      --font-size-2xl: 24px;
+      --radius-sm: 4px;
+      --radius-md: 8px;
+      --radius-lg: 12px;
+      --shadow-sm: 0 1px 2px rgba(0,0,0,0.05);
+      --shadow-md: 0 4px 6px rgba(0,0,0,0.1);
+      --transition-fast: 150ms ease;
+    }
+    
+    * { margin: 0; padding: 0; box-sizing: border-box; }
+    body {
+      font-family: var(--font-family);
+      font-size: var(--font-size-base);
+      color: var(--color-text);
+      background: var(--color-bg);
+      line-height: 1.5;
+    }
+    
+    /* Container */
+    .container { max-width: 1200px; margin: 0 auto; padding: var(--spacing-lg); }
+    
+    /* Header */
+    .header {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      margin-bottom: var(--spacing-lg);
+    }
+    .header h1 { font-size: var(--font-size-2xl); font-weight: 600; }
+    
+    /* Card */
+    .card {
+      background: var(--color-bg-card);
+      border-radius: var(--radius-lg);
+      box-shadow: var(--shadow-sm);
+      padding: var(--spacing-lg);
+      margin-bottom: var(--spacing-lg);
+    }
+    
+    /* Button - using tokens */
+    .btn {
+      display: inline-flex;
+      align-items: center;
+      gap: var(--spacing-sm);
+      padding: var(--spacing-sm) var(--spacing-md);
+      border: none;
+      border-radius: var(--radius-md);
+      font-size: var(--font-size-base);
+      cursor: pointer;
+      transition: all var(--transition-fast);
+    }
+    .btn-primary {
+      background: var(--color-primary);
+      color: white;
+    }
+    .btn-primary:hover { background: var(--color-primary-hover); }
+    .btn-secondary {
+      background: var(--color-bg);
+      color: var(--color-text);
+      border: 1px solid var(--color-border);
+    }
+    .btn-danger {
+      background: var(--color-danger);
+      color: white;
+    }
+    
+    /* Input */
+    .input {
+      padding: var(--spacing-sm) var(--spacing-md);
+      border: 1px solid var(--color-border);
+      border-radius: var(--radius-md);
+      font-size: var(--font-size-base);
+      width: 100%;
+    }
+    .input:focus {
+      outline: none;
+      border-color: var(--color-primary);
+      box-shadow: 0 0 0 3px rgba(59, 130, 246, 0.1);
+    }
+    
+    /* Badge */
+    .badge {
+      display: inline-flex;
+      padding: var(--spacing-xs) var(--spacing-sm);
+      border-radius: var(--radius-sm);
+      font-size: var(--font-size-sm);
+      font-weight: 500;
+    }
+    .badge-success { background: #d1fae5; color: #065f46; }
+    .badge-warning { background: #fef3c7; color: #92400e; }
+    .badge-primary { background: #dbeafe; color: #1e40af; }
+    
+    /* Avatar */
+    .avatar {
+      width: 40px;
+      height: 40px;
+      border-radius: 50%;
+      background: var(--color-primary);
+      color: white;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: var(--font-size-sm);
+      font-weight: 600;
+    }
+    
+    /* Filter Bar */
+    .filter-bar {
+      display: flex;
+      gap: var(--spacing-md);
+      flex-wrap: wrap;
+      align-items: center;
+    }
+    .filter-bar .input { width: auto; min-width: 200px; }
+    
+    /* Table */
+    .table { width: 100%; border-collapse: collapse; }
+    .table th, .table td {
+      padding: var(--spacing-md);
+      text-align: left;
+      border-bottom: 1px solid var(--color-border);
+    }
+    .table th {
+      font-weight: 600;
+      color: var(--color-text-secondary);
+      font-size: var(--font-size-sm);
+      text-transform: uppercase;
+    }
+    
+    /* Product Item */
+    .product-item {
+      display: flex;
+      align-items: center;
+      gap: var(--spacing-md);
+    }
+    .product-info { flex: 1; }
+    .product-name { font-weight: 600; }
+    .product-category { color: var(--color-text-secondary); font-size: var(--font-size-sm); }
+    
+    /* Price */
+    .price { font-size: var(--font-size-lg); font-weight: 600; color: var(--color-primary); }
+    
+    /* Actions */
+    .actions { display: flex; gap: var(--spacing-sm); }
+    
+    /* Pagination */
+    .pagination {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      margin-top: var(--spacing-lg);
+    }
+    .pagination-info { color: var(--color-text-secondary); font-size: var(--font-size-sm); }
+    .pagination-buttons { display: flex; gap: var(--spacing-xs); }
+  </style>
+</head>
+<body>
+  <div class="container">
+    <!-- Header -->
+    <header class="header">
+      <h1>产品管理</h1>
+      <div class="actions">
+        <button class="btn btn-secondary">导出</button>
+        <button class="btn btn-primary">+ 新建产品</button>
+      </div>
+    </header>
+    
+    <!-- Filter Bar -->
+    <div class="card">
+      <div class="filter-bar">
+        <input type="text" class="input" placeholder="搜索产品名称...">
+        <select class="input" style="max-width: 150px;">
+          <option>全部分类</option>
+          <option>电子产品</option>
+          <option>服装</option>
+          <option>食品</option>
+        </select>
+        <select class="input" style="max-width: 150px;">
+          <option>全部状态</option>
+          <option>在售</option>
+          <option>缺货</option>
+        </select>
+        <button class="btn btn-primary">筛选</button>
+      </div>
+    </div>
+    
+    <!-- Data Table -->
+    <div class="card">
+      <table class="table">
+        <thead>
+          <tr>
+            <th>产品</th>
+            <th>分类</th>
+            <th>价格</th>
+            <th>库存</th>
+            <th>状态</th>
+            <th>操作</th>
+          </tr>
+        </thead>
+        <tbody>
+          <tr>
+            <td>
+              <div class="product-item">
+                <div class="avatar">📱</div>
+                <div class="product-info">
+                  <div class="product-name">iPhone 15 Pro</div>
+                </div>
+              </div>
+            </td>
+            <td><span class="badge badge-primary">电子产品</span></td>
+            <td class="price">¥8999</td>
+            <td>128</td>
+            <td><span class="badge badge-success">在售</span></td>
+            <td>
+              <div class="actions">
+                <button class="btn btn-secondary" style="padding: 4px 8px; font-size: 12px;">编辑</button>
+                <button class="btn btn-danger" style="padding: 4px 8px; font-size: 12px;">删除</button>
+              </div>
+            </td>
+          </tr>
+          <tr>
+            <td>
+              <div class="product-item">
+                <div class="avatar">👕</div>
+                <div class="product-info">
+                  <div class="product-name">运动T恤</div>
+                </div>
+              </div>
+            </td>
+            <td><span class="badge badge-primary">服装</span></td>
+            <td class="price">¥199</td>
+            <td>256</td>
+            <td><span class="badge badge-success">在售</span></td>
+            <td>
+              <div class="actions">
+                <button class="btn btn-secondary" style="padding: 4px 8px; font-size: 12px;">编辑</button>
+                <button class="btn btn-danger" style="padding: 4px 8px; font-size: 12px;">删除</button>
+              </div>
+            </td>
+          </tr>
+          <tr>
+            <td>
+              <div class="product-item">
+                <div class="avatar">🍎</div>
+                <div class="product-info">
+                  <div class="product-name">有机苹果</div>
+                </div>
+              </div>
+            </td>
+            <td><span class="badge badge-primary">食品</span></td>
+            <td class="price">¥29</td>
+            <td>0</td>
+            <td><span class="badge badge-warning">缺货</span></td>
+            <td>
+              <div class="actions">
+                <button class="btn btn-secondary" style="padding: 4px 8px; font-size: 12px;">编辑</button>
+                <button class="btn btn-danger" style="padding: 4px 8px; font-size: 12px;">删除</button>
+              </div>
+            </td>
+          </tr>
+        </tbody>
+      </table>
+      
+      <!-- Pagination -->
+      <div class="pagination">
+        <div class="pagination-info">共 3 条记录</div>
+        <div class="pagination-buttons">
+          <button class="btn btn-secondary" style="padding: 4px 8px;">上一页</button>
+          <button class="btn btn-primary" style="padding: 4px 8px;">1</button>
+          <button class="btn btn-secondary" style="padding: 4px 8px;">下一页</button>
+        </div>
+      </div>
+    </div>
+  </div>
+</body>
+</html>
