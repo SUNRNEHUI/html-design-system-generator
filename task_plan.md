@@ -6,17 +6,17 @@
 
 ## 任务列表
 
-### Phase 1 - 核心修复（P0）
+### Phase 1 - 核心修复（P0）✅
 
-- [ ] P1-1: 修复 generate_prompts.py 使用真实数据 (priority: P0, depends_on: [])
+- [x] P1-1: 修复 generate_prompts.py 使用真实数据 (priority: P0, depends_on: [])
   - **artifacts_expected**: `scripts/generate_prompts.py`
   - **说明**: 解析 tokens.yaml/components.yaml/layouts.yaml 内容，而非硬编码
 
-- [ ] P1-2: 增强组件识别逻辑 (priority: P0, depends_on: [])
+- [x] P1-2: 增强组件识别逻辑 (priority: P0, depends_on: [])
   - **artifacts_expected**: `scripts/generate_components.py`
   - **说明**: 分析 variant、size、category、props，从 HTML 提取真实数据
 
-- [ ] P1-3: 增强 CSS 变量提取 (priority: P1, depends_on: [])
+- [x] P1-3: 增强 CSS 变量提取 (priority: P1, depends_on: [])
   - **artifacts_expected**: `scripts/generate_tokens.py`
   - **说明**: 支持 inline style、内联 CSS 变量、语义化 token 命名
 
