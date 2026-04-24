@@ -1,58 +1,44 @@
 # 执行进度
 
 ## 开始时间
-2026-04-24
+2026-04-25
 
 ## 执行日志
 
-### Phase 1 - 架构设计
+### Phase 1 - 核心修复
 
-#### T1-1: 创建 SKILL.md 主入口
+#### P1-1: 修复 generate_prompts.py 使用真实数据
 - [x] completed
+- **修复**: 添加 parse_tokens_md/parse_components_yaml/parse_layouts_yaml，替换硬编码
 
-#### T1-2: 设计 4-layer 架构规范
+#### P1-2: 增强组件识别逻辑
 - [x] completed
+- **修复**: 添加 variant/size/category 提取，扩展 COMPONENT_PATTERNS（14 个组件）
 
-#### T1-3: 设计 components.yaml schema
+#### P1-3: 增强 CSS 变量提取
 - [x] completed
+- **修复**: 添加 _extract_vars_from_text，支持 inline style，优化分类逻辑
 
-### Phase 2 - 核心模块实现
+### Phase 2 - 参数与接口
 
-#### T2-1: 实现 tokens.md 生成逻辑
-- [x] completed
+#### P2-1: 实现 --format 参数
+- [ ] pending
 
-#### T2-2: 实现 components.yaml 生成逻辑
-- [x] completed
+#### P2-2: 实现 --layers 参数
+- [ ] pending
 
-#### T2-3: 实现 layouts.yaml 生成逻辑
-- [x] completed
+#### P2-3: 合并解析逻辑
+- [ ] pending
 
-#### T2-4: 实现 prompt-template.md 生成逻辑
-- [x] completed
+### Phase 3 - 模板集成
 
-### Phase 3 - 测试与验证
+#### P3-1: 集成 Jinja2 模板
+- [ ] pending
 
-#### T3-1: 准备测试用例 HTML
-- [x] completed
+### Phase 4 - 测试覆盖
 
-#### T3-2: 端到端测试
-- [x] completed
-- **验证结果**: 6 components found (Avatar, Badge, Button, Card, Input, Table)
-- **Tokens**: 11 colors, 5 spacing, 6 typography
-
-#### T3-3: 多格式验证
-- [x] completed
-- **验证结果**: HTML+CSS 和 React 双格式输出已生成
-  - `examples/html-output/generated-page.html`
-  - `examples/react-output/generated-page.tsx`
-
-### Phase 4 - 文档与发布
-
-#### T4-1: 编写 README.md
-- [x] completed
-
-#### T4-2: 编写快速开始指南
-- [x] completed
+#### P4-1: 添加单元测试
+- [ ] pending
 
 ---
 
@@ -60,9 +46,5 @@
 
 | 时间 | 任务 | 状态 | 备注 |
 |------|------|------|------|
-| 2026-04-24 | T1-1 ~ T1-3 | ✅ | Phase 1 架构设计完成 |
-| 2026-04-24 | T2-1 ~ T2-4 | ✅ | Phase 2 核心模块完成 |
-| 2026-04-24 | T3-1 ~ T3-2 | ✅ | Phase 3 部分完成，E2E 测试通过 |
-| 2026-04-24 | T4-1 ~ T4-2 | ✅ | Phase 4 文档完成 |
-| 2026-04-25 | T3-3 | ✅ | 多格式验证完成（HTML+CSS & React） |
-| 2026-04-25 | T4-1 ~ T4-2 | ✅ | README + QUICKSTART 已完成 |
+| 2026-04-25 | task_plan.md | ✅ | 优化计划已制定 |
+| 2026-04-25 | findings.md | ✅ | 关键决策已记录 |

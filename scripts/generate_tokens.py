@@ -10,7 +10,7 @@ from pathlib import Path
 
 
 def extract_css_variables(html_content: str) -> dict:
-    """从 HTML 中提取 CSS 变量"""
+    """从 HTML 中提取 CSS 变量 - 增强版"""
     tokens = {
         'colors': {},
         'spacing': {},
@@ -19,36 +19,106 @@ def extract_css_variables(html_content: str) -> dict:
         'shadows': {},
         'animations': {},
     }
-    
-    # 提取 <style> 标签中的 CSS 变量
+
+    # 1. 提取 <style> 标签中的 CSS 变量
     style_pattern = r'<style[^>]*>(.*?)</style>'
     styles = re.findall(style_pattern, html_content, re.DOTALL)
-    
-    for style in styles:
-        # 匹配 CSS 变量定义
-        var_pattern = r'--([a-zA-Z0-9-]+)\s*:\s*([^;]+);'
-        for match in re.finditer(var_pattern, style):
-            name, value = match.groups()
-            value = value.strip()
-            
-            # 分类
-            if any(color in name.lower() for color in ['color', 'bg', 'border', 'fill', 'stroke']):
-                tokens['colors'][f'--{name}'] = value
-            elif any(s in name.lower() for s in ['spacing', 'gap', 'margin', 'padding', 'space']):
-                tokens['spacing'][f'--{name}'] = value
-            elif any(t in name.lower() for t in ['font', 'text', 'line-height', 'letter']):
-                tokens['typography'][f'--{name}'] = value
-            elif 'radius' in name.lower() or 'border' in name.lower():
-                tokens['borders'][f'--{name}'] = value
-            elif 'shadow' in name.lower():
-                tokens['shadows'][f'--{name}'] = value
-            elif 'transition' in name.lower() or 'animation' in name.lower():
-                tokens['animations'][f'--{name}'] = value
-            else:
-                # 默认归入 colors
-                tokens['colors'][f'--{name}'] = value
-    
+    _extract_vars_from_text('\n'.join(styles), tokens)
+
+    # 2. 提取内联 style 属性中的 CSS 变量
+    inline_style_pattern = r'style="([^"]+)"'
+    for match in re.finditer(inline_style_pattern, html_content):
+        style_content = match.group(1)
+        _extract_vars_from_text(style_content, tokens)
+
+    # 3. 提取 <link> 标签引用的 CSS 文件中的变量（如果有内联内容）
+    # 注意: 这里只能处理内联的 @import，不能处理外部文件
+
     return tokens
+
+
+def _extract_vars_from_text(text: str, tokens: dict):
+    """从文本中提取 CSS 变量"""
+    # 匹配 CSS 变量定义: --var-name: value;
+    var_pattern = r'--([a-zA-Z0-9-]+)\s*:\s*([^;]+);'
+    for match in re.finditer(var_pattern, text):
+        name, value = match.groups()
+        value = value.strip()
+
+        # 跳过已有变量
+        full_name = f'--{name}'
+        if full_name in tokens['colors'] or full_name in tokens['spacing']:
+            continue
+
+        # 分类
+        if _is_color_related(name):
+            tokens['colors'][full_name] = value
+        elif _is_spacing_related(name):
+            tokens['spacing'][full_name] = value
+        elif _is_typography_related(name):
+            tokens['typography'][full_name] = value
+        elif _is_border_related(name):
+            tokens['borders'][full_name] = value
+        elif _is_shadow_related(name):
+            tokens['shadows'][full_name] = value
+        elif _is_animation_related(name):
+            tokens['animations'][full_name] = value
+        else:
+            # 默认归入 colors
+            tokens['colors'][full_name] = value
+
+
+def _is_color_related(name: str) -> bool:
+    """判断是否为颜色相关变量"""
+    color_keywords = [
+        'color', 'bg', 'background', 'border-color', 'fill', 'stroke',
+        'text', 'accent', 'caret', 'outline', 'shadow-color'
+    ]
+    name_lower = name.lower()
+    return any(kw in name_lower for kw in color_keywords)
+
+
+def _is_spacing_related(name: str) -> bool:
+    """判断是否为间距相关变量"""
+    spacing_keywords = [
+        'spacing', 'gap', 'margin', 'padding', 'space', 'inset',
+        'top', 'right', 'bottom', 'left', 'width', 'height',
+        'gap-x', 'gap-y', 'p-', 'm-', 'gap-'
+    ]
+    name_lower = name.lower()
+    return any(kw in name_lower for kw in spacing_keywords)
+
+
+def _is_typography_related(name: str) -> bool:
+    """判断是否为排版相关变量"""
+    typography_keywords = [
+        'font', 'text', 'line-height', 'letter-spacing', 'word-spacing',
+        'text-shadow', 'text-decoration', 'font-size', 'font-family',
+        'font-weight', 'font-style', 'font-variant'
+    ]
+    name_lower = name.lower()
+    return any(kw in name_lower for kw in typography_keywords)
+
+
+def _is_border_related(name: str) -> bool:
+    """判断是否为边框相关变量"""
+    border_keywords = ['radius', 'border-width', 'border-style', 'rounded']
+    name_lower = name.lower()
+    return any(kw in name_lower for kw in border_keywords)
+
+
+def _is_shadow_related(name: str) -> bool:
+    """判断是否为阴影相关变量"""
+    shadow_keywords = ['shadow', 'box-shadow', 'drop-shadow']
+    name_lower = name.lower()
+    return any(kw in name_lower for kw in shadow_keywords)
+
+
+def _is_animation_related(name: str) -> bool:
+    """判断是否为动画相关变量"""
+    animation_keywords = ['transition', 'animation', 'duration', 'timing', 'easing', 'delay']
+    name_lower = name.lower()
+    return any(kw in name_lower for kw in animation_keywords)
 
 
 def generate_tokens_md(tokens: dict) -> str:

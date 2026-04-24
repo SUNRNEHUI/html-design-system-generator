@@ -1,147 +1,63 @@
-# 任务计划
+# 任务计划 - html-design-system-generator v2 优化
 
 ## 目标
 
-构建一个新 skill：`html-design-system-generator`
-- 输入：丑但功能完整的 HTML（来自 PM）
-- 输出：Design Token + Component API + Layout Rules + Prompt Templates
-- 效果：任何 LLM 读取这些规范后，能生成风格一致的新页面
-- 支持格式：HTML+CSS 和 React（用户可选）
-
-## 架构概览
-
-```
-Input HTML (丑但功能完整)
-        ↓
-┌───────────────────────────────────────┐
-│  html-design-system-generator Skill    │
-│                                       │
-│  Layer 1: tokens.md (设计变量说明)    │
-│  Layer 2: components.yaml (组件API)   │
-│  Layer 3: layouts.yaml (页面布局规则) │
-│  Layer 4: prompt-template.md (生成提示)│
-└───────────────────────────────────────┘
-        ↓
-Output: 设计规范包
-        ↓
-Any LLM → 生成风格一致的新页面
-```
+优化 html-design-system-generator skill，修复 review 发现的问题
 
 ## 任务列表
 
-### Phase 1 - 架构设计（并行）
+### Phase 1 - 核心修复（P0）
 
-- [x] T1-1: 创建 SKILL.md 主入口 (priority: 1, depends_on: [])
-  - **artifacts_expected**: `SKILL.md`
-  - **status**: ✅ completed
-  - **说明**: 定义 skill 触发条件、工作流、输入输出
+- [ ] P1-1: 修复 generate_prompts.py 使用真实数据 (priority: P0, depends_on: [])
+  - **artifacts_expected**: `scripts/generate_prompts.py`
+  - **说明**: 解析 tokens.yaml/components.yaml/layouts.yaml 内容，而非硬编码
 
-- [x] T1-2: 设计 4-layer 架构规范 (priority: 1, depends_on: [])
-  - **artifacts_expected**: `references/architecture.md`
-  - **status**: ✅ completed
-  - **说明**: 详细说明每个 layer 的设计理念、格式、示例
+- [ ] P1-2: 增强组件识别逻辑 (priority: P0, depends_on: [])
+  - **artifacts_expected**: `scripts/generate_components.py`
+  - **说明**: 分析 variant、size、category、props，从 HTML 提取真实数据
 
-- [x] T1-3: 设计 components.yaml schema (priority: 1, depends_on: [T1-2])
-  - **artifacts_expected**: `references/components-schema.md`
-  - **status**: ✅ completed
-  - **说明**: 组件 API 的标准格式，支持 HTML 和 React 双格式
+- [ ] P1-3: 增强 CSS 变量提取 (priority: P1, depends_on: [])
+  - **artifacts_expected**: `scripts/generate_tokens.py`
+  - **说明**: 支持 inline style、内联 CSS 变量、语义化 token 命名
 
-### Phase 2 - 核心模块实现（并行）
+### Phase 2 - 参数与接口（P1）
 
-- [x] T2-1: 实现 tokens.md 生成逻辑 (priority: 2, depends_on: [T1-2])
-  - **artifacts_expected**: `scripts/generate_tokens.py`, `templates/tokens.md.j2`
-  - **status**: ✅ completed
-  - **说明**: 从 HTML 提取 CSS 变量，生成人类可读的 tokens.md
+- [ ] P2-1: 实现 --format 参数 (priority: P1, depends_on: [P1-1])
+  - **artifacts_expected**: `scripts/generate_all.py`
+  - **说明**: 支持 --format html|react|all
 
-- [x] T2-2: 实现 components.yaml 生成逻辑 (priority: 2, depends_on: [T1-3])
-  - **artifacts_expected**: `scripts/generate_components.py`, `templates/components.yaml.j2`
-  - **status**: ✅ completed
-  - **说明**: 识别 HTML 中的组件，生成标准 API 规范
+- [ ] P2-2: 实现 --layers 参数 (priority: P1, depends_on: [P1-1])
+  - **artifacts_expected**: `scripts/generate_all.py`
+  - **说明**: 支持 --layers tokens,components,layouts,prompts
 
-- [x] T2-3: 实现 layouts.yaml 生成逻辑 (priority: 2, depends_on: [T1-2])
-  - **artifacts_expected**: `scripts/generate_layouts.py`, `templates/layouts.yaml.j2`
-  - **status**: ✅ completed
-  - **说明**: 识别页面类型和布局结构，生成布局规则
+- [ ] P2-3: 合并解析逻辑 (priority: P1, depends_on: [P1-2, P1-3])
+  - **artifacts_expected**: `scripts/html_parser.py`
+  - **说明**: 一次解析 HTML，多生成器复用结果
 
-- [x] T2-4: 实现 prompt-template.md 生成逻辑 (priority: 2, depends_on: [T2-1, T2-2, T2-3])
-  - **artifacts_expected**: `scripts/generate_prompts.py`, `templates/prompt-template.md.j2`
-  - **status**: ✅ completed
-  - **说明**: 组合前三层，生成可执行的 LLM 提示词模板
+### Phase 3 - 模板集成（P2）
 
-### Phase 3 - 测试与验证
+- [ ] P3-1: 集成 Jinja2 模板 (priority: P2, depends_on: [P2-3])
+  - **artifacts_expected**: `scripts/generate_*.py` + `templates/*.j2`
+  - **说明**: 使用模板生成输出，替代字符串拼接
 
-- [x] T3-1: 准备测试用例 HTML (priority: 3, depends_on: [])
-  - **artifacts_expected**: `examples/test-input.html`, `examples/expected-output/`
-  - **status**: ✅ completed
-  - **说明**: 准备一个典型的 SaaS 页面 HTML 作为测试输入
+### Phase 4 - 测试覆盖（P3）
 
-- [x] T3-2: 端到端测试 (priority: 3, depends_on: [T2-1, T2-2, T2-3, T2-4, T3-1])
-  - **artifacts_expected**: `examples/output/`, `examples/test-report.md`
-  - **status**: ✅ completed
-  - **说明**: 运行完整流程，验证所有输出文件正确生成
-
-- [x] T3-3: 多格式验证 (priority: 3, depends_on: [T3-2])
-  - **artifacts_expected**: `examples/html-output/`, `examples/react-output/`
-  - **status**: ✅ completed
-  - **说明**: 测试 HTML+CSS 和 React 两种输出格式
-
-### Phase 4 - 文档与发布
-
-- [x] T4-1: 编写 README.md (priority: 4, depends_on: [T3-3])
-  - **artifacts_expected**: `README.md`
-  - **status**: ✅ completed
-  - **说明**: 使用说明、示例、工作流
-
-- [x] T4-2: 编写快速开始指南 (priority: 4, depends_on: [T4-1])
-  - **artifacts_expected**: `QUICKSTART.md`
-  - **status**: ✅ completed
-  - **说明**: 3 步快速开始指南
+- [ ] P4-1: 添加单元测试 (priority: P3, depends_on: [P3-1])
+  - **artifacts_expected**: `tests/test_*.py`
+  - **说明**: 测试 tokens 提取、组件识别、布局分析
 
 ## 配置
 
-- max_parallel: 3
+- max_parallel: 2
 - retry_policy: { max_attempts: 3, backoff: [5s, 25s, 125s] }
-
-## 文件结构
-
-```
-html-design-system-generator/
-├── SKILL.md                      # Skill 入口
-├── README.md                     # 使用说明
-├── QUICKSTART.md                 # 快速开始
-├── references/
-│   ├── architecture.md           # 4-layer 架构规范
-│   └── components-schema.md      # components.yaml 格式规范
-├── scripts/
-│   ├── generate_tokens.py        # 生成 tokens.md
-│   ├── generate_components.py     # 生成 components.yaml
-│   ├── generate_layouts.py       # 生成 layouts.yaml
-│   ├── generate_prompts.py       # 生成 prompt-template.md
-│   └── generate_all.py           # 一键生成全部
-├── templates/
-│   ├── tokens.md.j2              # tokens.md 模板
-│   ├── components.yaml.j2        # components.yaml 模板
-│   ├── layouts.yaml.j2           # layouts.yaml 模板
-│   └── prompt-template.md.j2     # prompt-template.md 模板
-├── examples/
-│   ├── test-input.html           # 测试输入
-│   ├── output/                   # 输出示例
-│   │   ├── tokens.md
-│   │   ├── components.yaml
-│   │   ├── layouts.yaml
-│   │   └── prompt-template.md
-│   ├── html-output/              # HTML+CSS 输出示例
-│   └── react-output/             # React 输出示例
-└── .dispatcher/
-    ├── SUMMARY/                   # 子 agent 摘要
-    └── logs/                     # 执行日志
-```
 
 ## 关键设计决策
 
-（将在 findings.md 中记录）
+1. **P1-1 修复方案**: parse_prompt_template() 从 tokens.md 等文件读取内容，替换硬编码
+2. **P1-2 修复方案**: 扩展 COMPONENT_PATTERNS，分析 class 属性提取 variant
+3. **P2-3 合并方案**: 创建 html_parser.py，统一解析逻辑
 
 ---
 
-*Created: 2026-04-24*
+*Created: 2026-04-25*
 *Status: Planning*

@@ -2,22 +2,24 @@
 # 格式无关的组件规范
 
 version: 1.0
-generated: 2026-04-24
+generated: generate_components
 
 components:
   Avatar:
     name: Avatar
-    description: 组件描述（根据实际使用场景生成）
-    category: display  # form | display | navigation | feedback | layout
+    description: Avatar 组件 - 从 HTML 提取
+    category: display
     variants:
       - default:
-          description: 默认样式
+          description: default 样式变体
           default: true
     states:
       - default
       - hover
       - active
       - disabled
+    sizes:
+      - md
     properties:
       label:
         type: string
@@ -28,17 +30,19 @@ components:
 
   Badge:
     name: Badge
-    description: 组件描述（根据实际使用场景生成）
-    category: display  # form | display | navigation | feedback | layout
+    description: Badge 组件 - 从 HTML 提取
+    category: display
     variants:
       - default:
-          description: 默认样式
+          description: default 样式变体
           default: true
     states:
       - default
       - hover
       - active
       - disabled
+    sizes:
+      - md
     properties:
       label:
         type: string
@@ -49,17 +53,19 @@ components:
 
   Button:
     name: Button
-    description: 组件描述（根据实际使用场景生成）
-    category: display  # form | display | navigation | feedback | layout
+    description: Button 组件 - 从 HTML 提取
+    category: form
     variants:
       - default:
-          description: 默认样式
+          description: default 样式变体
           default: true
     states:
       - default
       - hover
       - active
       - disabled
+    sizes:
+      - md
     properties:
       label:
         type: string
@@ -70,38 +76,71 @@ components:
 
   Card:
     name: Card
-    description: 组件描述（根据实际使用场景生成）
-    category: display  # form | display | navigation | feedback | layout
+    description: Card 组件 - 从 HTML 提取
+    category: display
     variants:
       - default:
-          description: 默认样式
+          description: default 样式变体
           default: true
     states:
       - default
       - hover
       - active
       - disabled
+    sizes:
+      - md
     properties:
-      label:
+      type:
         type: string
-        required: false
-        description: 组件文本
+        enum: ['text']
+        description: 输入类型: text
+      placeholder:
+        type: string
+        description: 占位符: 搜索用户名或邮箱...
     accessibility:
       role: generic
 
   Input:
     name: Input
-    description: 组件描述（根据实际使用场景生成）
-    category: display  # form | display | navigation | feedback | layout
+    description: Input 组件 - 从 HTML 提取
+    category: form
     variants:
       - default:
-          description: 默认样式
+          description: default 样式变体
           default: true
     states:
       - default
       - hover
       - active
       - disabled
+    sizes:
+      - md
+    properties:
+      type:
+        type: string
+        enum: ['text']
+        description: 输入类型: text
+      placeholder:
+        type: string
+        description: 占位符: 搜索用户名或邮箱...
+    accessibility:
+      role: generic
+
+  Tab:
+    name: Tab
+    description: Tab 组件 - 从 HTML 提取
+    category: navigation
+    variants:
+      - default:
+          description: default 样式变体
+          default: true
+    states:
+      - default
+      - hover
+      - active
+      - disabled
+    sizes:
+      - md
     properties:
       label:
         type: string
@@ -112,17 +151,19 @@ components:
 
   Table:
     name: Table
-    description: 组件描述（根据实际使用场景生成）
-    category: display  # form | display | navigation | feedback | layout
+    description: Table 组件 - 从 HTML 提取
+    category: display
     variants:
       - default:
-          description: 默认样式
+          description: default 样式变体
           default: true
     states:
       - default
       - hover
       - active
       - disabled
+    sizes:
+      - md
     properties:
       label:
         type: string
