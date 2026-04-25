@@ -2,19 +2,45 @@
 # 页面布局规则
 
 version: 1.0
-generated: 2026-04-24
+generated: 2026-04-25 13:29:24
 
 layouts:
+
   ListPage:
     type: ListPage
     description: 标准ListPage布局
     structure:
+
       - header:
           description: header 区域
 
-  # 示例：其他常见页面类型
-  # DetailPage:
-  #   structure:
-  #     - header: 页面标题
-  #     - content: 主内容区
-  #     - actions: 操作按钮
+
+
+# 常见页面类型参考
+
+ListPage:
+  structure:
+    - Header: 标题 + 操作按钮
+    - FilterBar: 筛选条件
+    - DataTable: 数据列表
+    - Pagination: 分页
+
+DetailPage:
+  structure:
+    - Header: 页面标题 + 面包屑
+    - Content: 主内容区
+    - Sidebar: 侧边信息
+    - Actions: 操作按钮
+
+FormPage:
+  structure:
+    - Header: 页面标题
+    - Form: 表单内容
+    - Actions: 提交/取消按钮
+
+DashboardPage:
+  structure:
+    - Header: 标题 + 时间范围
+    - StatsCards: 统计卡片
+    - Charts: 图表区域
+    - Table: 数据表格

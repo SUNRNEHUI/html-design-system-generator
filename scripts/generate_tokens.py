@@ -1,12 +1,14 @@
 #!/usr/bin/env python3
 """
-tokens.md 生成器
+tokens.md 生成器 - 使用 Jinja2 模板
 从输入 HTML 提取 CSS 变量，生成人类可读的 tokens.md
 """
 
 import re
 import sys
 from pathlib import Path
+from datetime import datetime
+from jinja2 import Environment, FileSystemLoader, select_autoescape
 
 
 def extract_css_variables(html_content: str) -> dict:
@@ -31,26 +33,20 @@ def extract_css_variables(html_content: str) -> dict:
         style_content = match.group(1)
         _extract_vars_from_text(style_content, tokens)
 
-    # 3. 提取 <link> 标签引用的 CSS 文件中的变量（如果有内联内容）
-    # 注意: 这里只能处理内联的 @import，不能处理外部文件
-
     return tokens
 
 
 def _extract_vars_from_text(text: str, tokens: dict):
     """从文本中提取 CSS 变量"""
-    # 匹配 CSS 变量定义: --var-name: value;
     var_pattern = r'--([a-zA-Z0-9-]+)\s*:\s*([^;]+);'
     for match in re.finditer(var_pattern, text):
         name, value = match.groups()
         value = value.strip()
-
-        # 跳过已有变量
         full_name = f'--{name}'
+
         if full_name in tokens['colors'] or full_name in tokens['spacing']:
             continue
 
-        # 分类
         if _is_color_related(name):
             tokens['colors'][full_name] = value
         elif _is_spacing_related(name):
@@ -64,117 +60,70 @@ def _extract_vars_from_text(text: str, tokens: dict):
         elif _is_animation_related(name):
             tokens['animations'][full_name] = value
         else:
-            # 默认归入 colors
             tokens['colors'][full_name] = value
 
 
 def _is_color_related(name: str) -> bool:
-    """判断是否为颜色相关变量"""
-    color_keywords = [
-        'color', 'bg', 'background', 'border-color', 'fill', 'stroke',
-        'text', 'accent', 'caret', 'outline', 'shadow-color'
-    ]
-    name_lower = name.lower()
-    return any(kw in name_lower for kw in color_keywords)
+    return any(kw in name.lower() for kw in ['color', 'bg', 'background', 'border-color', 'fill', 'stroke'])
 
 
 def _is_spacing_related(name: str) -> bool:
-    """判断是否为间距相关变量"""
-    spacing_keywords = [
-        'spacing', 'gap', 'margin', 'padding', 'space', 'inset',
-        'top', 'right', 'bottom', 'left', 'width', 'height',
-        'gap-x', 'gap-y', 'p-', 'm-', 'gap-'
-    ]
-    name_lower = name.lower()
-    return any(kw in name_lower for kw in spacing_keywords)
+    return any(kw in name.lower() for kw in ['spacing', 'gap', 'margin', 'padding', 'space', 'width', 'height'])
 
 
 def _is_typography_related(name: str) -> bool:
-    """判断是否为排版相关变量"""
-    typography_keywords = [
-        'font', 'text', 'line-height', 'letter-spacing', 'word-spacing',
-        'text-shadow', 'text-decoration', 'font-size', 'font-family',
-        'font-weight', 'font-style', 'font-variant'
-    ]
-    name_lower = name.lower()
-    return any(kw in name_lower for kw in typography_keywords)
+    return any(kw in name.lower() for kw in ['font', 'text', 'line-height', 'letter', 'font-size'])
 
 
 def _is_border_related(name: str) -> bool:
-    """判断是否为边框相关变量"""
-    border_keywords = ['radius', 'border-width', 'border-style', 'rounded']
-    name_lower = name.lower()
-    return any(kw in name_lower for kw in border_keywords)
+    return any(kw in name.lower() for kw in ['radius', 'border-width', 'rounded'])
 
 
 def _is_shadow_related(name: str) -> bool:
-    """判断是否为阴影相关变量"""
-    shadow_keywords = ['shadow', 'box-shadow', 'drop-shadow']
-    name_lower = name.lower()
-    return any(kw in name_lower for kw in shadow_keywords)
+    return any(kw in name.lower() for kw in ['shadow', 'box-shadow'])
 
 
 def _is_animation_related(name: str) -> bool:
-    """判断是否为动画相关变量"""
-    animation_keywords = ['transition', 'animation', 'duration', 'timing', 'easing', 'delay']
-    name_lower = name.lower()
-    return any(kw in name_lower for kw in animation_keywords)
+    return any(kw in name.lower() for kw in ['transition', 'animation', 'duration', 'timing'])
 
 
-def generate_tokens_md(tokens: dict) -> str:
-    """生成 tokens.md 内容"""
-    lines = [
-        "# Design Tokens",
-        "",
-        "> 从参考 HTML 提取的视觉设计变量",
-        "",
-        "## 颜色",
-        ""
-    ]
-    
-    for token, value in tokens.get('colors', {}).items():
-        lines.append(f"- **{token}**: `{value}`")
-    
-    lines.extend(["", "## 间距", ""])
-    for token, value in tokens.get('spacing', {}).items():
-        lines.append(f"- **{token}**: `{value}`")
-    
-    lines.extend(["", "## 字体", ""])
-    for token, value in tokens.get('typography', {}).items():
-        lines.append(f"- **{token}**: `{value}`")
-    
-    lines.extend(["", "## 边框", ""])
-    for token, value in tokens.get('borders', {}).items():
-        lines.append(f"- **{token}**: `{value}`")
-    
-    lines.extend(["", "## 阴影", ""])
-    for token, value in tokens.get('shadows', {}).items():
-        lines.append(f"- **{token}**: `{value}`")
-    
-    lines.extend(["", "## 动画", ""])
-    for token, value in tokens.get('animations', {}).items():
-        lines.append(f"- **{token}**: `{value}`")
-    
-    return "\n".join(lines)
+def render_template(template_name: str, context: dict) -> str:
+    """渲染 Jinja2 模板"""
+    script_dir = Path(__file__).parent
+    templates_dir = script_dir.parent / 'templates'
+
+    env = Environment(
+        loader=FileSystemLoader(str(templates_dir)),
+        autoescape=select_autoescape(['html', 'xml'])
+    )
+
+    template = env.get_template(template_name)
+    return template.render(**context)
 
 
 def main():
     input_file = sys.argv[1] if len(sys.argv) > 1 else "examples/input/index.html"
     output_file = sys.argv[2] if len(sys.argv) > 2 else "examples/output/tokens.md"
-    
+
     html_path = Path(input_file)
     if not html_path.exists():
         print(f"Error: {input_file} not found")
         sys.exit(1)
-    
+
     html_content = html_path.read_text(encoding='utf-8')
     tokens = extract_css_variables(html_content)
-    tokens_md = generate_tokens_md(tokens)
-    
+
+    # 使用 Jinja2 模板渲染
+    context = {
+        'tokens': tokens,
+        'timestamp': datetime.now().strftime('%Y-%m-%d %H:%M:%S'),
+    }
+    output = render_template('tokens.md.j2', context)
+
     output_path = Path(output_file)
     output_path.parent.mkdir(parents=True, exist_ok=True)
-    output_path.write_text(tokens_md, encoding='utf-8')
-    
+    output_path.write_text(output, encoding='utf-8')
+
     print(f"Generated: {output_file}")
     print(f"  Colors: {len(tokens['colors'])}")
     print(f"  Spacing: {len(tokens['spacing'])}")

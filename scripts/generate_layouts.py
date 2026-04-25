@@ -1,16 +1,16 @@
 #!/usr/bin/env python3
 """
-layouts.yaml 生成器
+layouts.yaml 生成器 - 使用 Jinja2 模板
 识别页面类型和布局结构，生成布局规则
 """
 
 import re
 import sys
 from pathlib import Path
-from typing import Dict, List
+from datetime import datetime
+from jinja2 import Environment, FileSystemLoader, select_autoescape
 
 
-# 页面布局模式
 LAYOUT_PATTERNS = {
     'ListPage': [
         r'<table[^>]*>',
@@ -39,27 +39,15 @@ LAYOUT_PATTERNS = {
 
 
 def identify_page_type(html_content: str) -> str:
-    """识别页面类型"""
     scores = {}
-    
     for page_type, patterns in LAYOUT_PATTERNS.items():
-        score = 0
-        for pattern in patterns:
-            matches = len(re.findall(pattern, html_content, re.IGNORECASE))
-            score += matches
+        score = sum(len(re.findall(p, html_content, re.IGNORECASE)) for p in patterns)
         scores[page_type] = score
-    
-    # 返回得分最高的类型
-    if max(scores.values()) > 0:
-        return max(scores, key=scores.get)
-    return "GenericPage"
+    return max(scores, key=scores.get) if max(scores.values()) > 0 else "GenericPage"
 
 
-def extract_page_structure(html_content: str) -> List[Dict]:
-    """提取页面结构"""
+def extract_page_structure(html_content: str) -> list:
     structure = []
-    
-    # 查找主要 section
     section_patterns = [
         (r'<header[^>]*>(.*?)</header>', 'header'),
         (r'<nav[^>]*>(.*?)</nav>', 'navigation'),
@@ -67,83 +55,69 @@ def extract_page_structure(html_content: str) -> List[Dict]:
         (r'<main[^>]*>(.*?)</main>', 'content'),
         (r'<footer[^>]*>(.*?)</footer>', 'footer'),
     ]
-    
     for pattern, name in section_patterns:
         matches = re.findall(pattern, html_content, re.DOTALL | re.IGNORECASE)
         if matches:
-            structure.append({
-                'name': name,
-                'count': len(matches),
-                'description': f'{name} 区域'
-            })
-    
-    # 查找通用 div 结构
+            structure.append({'name': name, 'count': len(matches), 'description': f'{name} 区域'})
+
     if not structure:
         div_pattern = r'<div[^>]*class="([^"]*)"'
         divs = re.findall(div_pattern, html_content)
-        common_classes = [d for d in divs if any(x in d.lower() for x in ['container', 'wrapper', 'section', 'row', 'col'])]
-        if common_classes:
-            structure.append({
-                'name': 'containers',
-                'count': len(common_classes),
-                'description': '容器结构'
-            })
-    
+        common = [d for d in divs if any(x in d.lower() for x in ['container', 'wrapper', 'section', 'row', 'col'])]
+        if common:
+            structure.append({'name': 'containers', 'count': len(common), 'description': '容器结构'})
     return structure
 
 
-def generate_layouts_yaml(page_type: str, structure: List[Dict]) -> str:
-    """生成 layouts.yaml 内容"""
-    lines = [
-        "# Layouts Specification",
-        "# 页面布局规则",
-        "",
-        "version: 1.0",
-        "generated: 2026-04-24",
-        "",
-        "layouts:",
-    ]
-    
-    # 主页面布局
-    lines.append(f"  {page_type}:")
-    lines.append(f"    type: {page_type}")
-    lines.append(f"    description: 标准{page_type}布局")
-    lines.append(f"    structure:")
-    
-    for item in structure:
-        lines.append(f"      - {item['name']}:")
-        lines.append(f"          description: {item['description']}")
-    
-    lines.append("")
-    lines.append(f"  # 示例：其他常见页面类型")
-    lines.append(f"  # DetailPage:")
-    lines.append(f"  #   structure:")
-    lines.append(f"  #     - header: 页面标题")
-    lines.append(f"  #     - content: 主内容区")
-    lines.append(f"  #     - actions: 操作按钮")
-    lines.append("")
-    
-    return "\n".join(lines)
+def build_layouts_for_template(page_type: str, structure: list) -> dict:
+    """将布局数据转换为模板需要的格式"""
+    layouts = {
+        page_type: {
+            'type': page_type,
+            'description': f'标准{page_type}布局',
+            'structure': [{'name': s['name'], 'description': s['description']} for s in structure]
+        }
+    }
+    return layouts
+
+
+def render_template(template_name: str, context: dict) -> str:
+    """渲染 Jinja2 模板"""
+    script_dir = Path(__file__).parent
+    templates_dir = script_dir.parent / 'templates'
+    env = Environment(
+        loader=FileSystemLoader(str(templates_dir)),
+        autoescape=select_autoescape(['html', 'xml'])
+    )
+    template = env.get_template(template_name)
+    return template.render(**context)
 
 
 def main():
     input_file = sys.argv[1] if len(sys.argv) > 1 else "examples/input/index.html"
     output_file = sys.argv[2] if len(sys.argv) > 2 else "examples/output/layouts.yaml"
-    
+
     html_path = Path(input_file)
     if not html_path.exists():
         print(f"Error: {input_file} not found")
         sys.exit(1)
-    
+
     html_content = html_path.read_text(encoding='utf-8')
     page_type = identify_page_type(html_content)
     structure = extract_page_structure(html_content)
-    layouts_yaml = generate_layouts_yaml(page_type, structure)
-    
+    layouts = build_layouts_for_template(page_type, structure)
+
+    # 使用 Jinja2 模板渲染
+    context = {
+        'layouts': layouts,
+        'timestamp': datetime.now().strftime('%Y-%m-%d %H:%M:%S'),
+    }
+    output = render_template('layouts.yaml.j2', context)
+
     output_path = Path(output_file)
     output_path.parent.mkdir(parents=True, exist_ok=True)
-    output_path.write_text(layouts_yaml, encoding='utf-8')
-    
+    output_path.write_text(output, encoding='utf-8')
+
     print(f"Generated: {output_file}")
     print(f"  Page type: {page_type}")
     print(f"  Structure sections: {len(structure)}")

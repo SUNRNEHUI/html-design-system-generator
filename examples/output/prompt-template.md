@@ -88,6 +88,13 @@
 # ListPage
 structure:
 
+# structure
+structure:
+  - Header
+  - StatsCards
+  - Charts
+  - Table
+
 ```
 
 ---
